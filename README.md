@@ -1,8 +1,8 @@
-# apara
+# Apara Shell
 
 *The iPhone shell for macOS. The command is `apara`; `apsh` and `ios` work as aliases.*
 
-[![CI](https://github.com/yogvidwankhede/apsh/actions/workflows/ci.yml/badge.svg)](https://github.com/yogvidwankhede/apsh/actions/workflows/ci.yml)
+[![CI](https://github.com/yogvidwankhede/apara-shell/actions/workflows/ci.yml/badge.svg)](https://github.com/yogvidwankhede/apara-shell/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 **Your iPhone, from your Mac's terminal.**
@@ -70,8 +70,8 @@ gestures use screen fractions that have only been checked on that phone, in port
 ## Install
 
 ```bash
-git clone https://github.com/yogvidwankhede/apsh.git
-cd apsh
+git clone https://github.com/yogvidwankhede/apara-shell.git
+cd apara-shell
 ./install.sh
 ```
 

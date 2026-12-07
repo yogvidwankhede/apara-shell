@@ -8,7 +8,7 @@ description: Control the user's physical iPhone from this Mac with `apara`, a CL
 Non-interactive agents should run commands directly (`apara tap 1 2`, `apara shell "cd /media; ls"`)
 rather than opening the interactive prompt.
 
-`apara` is on the PATH (installed by the apara repo's `install.sh`). A background daemon (`iosd`) holds the phone connection, so commands are quick after the first. See the repo's `README.md` and `COVERAGE.md`.
+`apara` is on the PATH (installed by the apara-shell repo's `install.sh`). A background daemon (`iosd`) holds the phone connection, so commands are quick after the first. See the repo's `README.md` and `COVERAGE.md`.
 
 ## Start of every task
 
