@@ -3,47 +3,25 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from apshell import Fs, ShellError, one_level, translate  # noqa: E402
+from apshell import Fs, Shell, one_level  # noqa: E402
 
 
-class Translate(unittest.TestCase):
-    def check(self, line, *expected):
-        self.assertEqual(translate(line.split()), [list(e) for e in expected])
+class Running(unittest.TestCase):
+    def setUp(self):
+        self.ran = []
+        self.shell = Shell(lambda argv: self.ran.append(argv) or 0, lambda *a: "", "/nonexistent")
 
-    def test_input(self):
-        self.check("input tap 10 20", ["tap", "10", "20"])
-        self.check("input swipe 1 2 3 4", ["swipe", "1", "2", "3", "4"])
-        self.check("input swipe 1 2 3 4 500", ["swipe", "1", "2", "3", "4", "--duration", "0.5"])
-        self.assertEqual(translate(["input", "text", "hello%sworld"]), [["type", "hello world"]])
+    def test_commands_reach_the_cli_unchanged(self):
+        self.shell.run_line('tap-text "Sign in"; scroll down')
+        self.assertEqual(self.ran, [["tap-text", "Sign in"], ["scroll", "down"]])
 
-    def test_keyevents(self):
-        self.check("input keyevent KEYCODE_HOME", ["button", "home"])
-        self.check("input keyevent 4", ["gesture", "back"])
-        self.check("input keyevent ENTER DEL", ["key", "enter"], ["key", "backspace"])
-        self.check("input keyevent VOLUME_UP", ["button", "volume-up"])
-        with self.assertRaises(ShellError):
-            translate(["input", "keyevent", "NOPE"])
+    def test_shell_prefix_is_ignored(self):
+        self.shell.run_argv(["shell", "tap", "1", "2"])
+        self.assertEqual(self.ran, [["tap", "1", "2"]])
 
-    def test_package_and_activity(self):
-        self.check("pm list packages", ["apps"])
-        self.check("pm list packages -3", ["apps", "--type", "User"])
-        self.check("pm uninstall a.b", ["uninstall", "a.b"])
-        self.check("am start -n a.b/.Main", ["launch", "a.b"])
-        self.check("am start a.b", ["launch", "a.b"])
-        self.check("am force-stop a.b", ["force-stop", "a.b"])
-
-    def test_misc(self):
-        self.check("screencap /tmp/x.png", ["screenshot", "-o", "/tmp/x.png"])
-        self.check("logcat", ["logs"])
-        self.check("wm size", ["size"])
-        self.check("dumpsys battery", ["battery"])
-        self.check("shell input tap 1 2", ["tap", "1", "2"])
-
-    def test_destructive_stays_guarded(self):
-        self.check("reboot", ["power", "restart"])  # `power restart` still demands --yes
-
-    def test_native_commands_pass_through(self):
-        self.check("tap-text Settings", ["tap-text", "Settings"])
+    def test_rm_needs_yes(self):
+        self.assertEqual(self.shell.run_line("rm /media/a"), 1)
+        self.assertEqual(self.ran, [])
 
 
 class Listing(unittest.TestCase):

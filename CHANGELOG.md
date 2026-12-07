@@ -4,9 +4,8 @@
 
 - Renamed to **apsh**. The `ios` command remains as an alias.
 - Interactive shell (`apsh`, `apsh shell`) with history, tab completion, one-off and piped use.
-- adb-style commands (`input`, `pm`, `am`, `screencap`, `logcat`, `getprop`, `wm`, `dumpsys`).
 - File navigation over `/media` and `/apps/<bundle>`.
-- New `force-stop` and `getprop` commands.
+- New `stop` command to stop an app by bundle id.
 
 ## 0.1.0
 

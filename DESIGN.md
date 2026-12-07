@@ -17,8 +17,8 @@ Only one daemon may run (a file lock enforces it): a second copy once orphaned a
 ## The shell
 
 `apshell.py` runs on the Mac: a stock iPhone has no shell to attach to. It is a pure translation
-layer (adb spellings and a two-root virtual filesystem onto the same commands), so it is unit
-tested without a device.
+layer over the same commands plus a two-root virtual filesystem, so it is unit tested without a
+device.
 
 ## The video stream
 

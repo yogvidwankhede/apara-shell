@@ -1,13 +1,12 @@
 ---
 name: iphone
-description: Control the user's physical iPhone from this Mac with `apsh`, an adb-style CLI and shell (tap, swipe, type, buttons, screenshots, OCR, app install/launch, files, logs), over USB or Wi-Fi. Use when asked to operate, test, screenshot, record, or automate anything on the iPhone, open an app on it, play a game on it, or read what is on its screen.
+description: Control the user's physical iPhone from this Mac with `apsh`, a CLI and shell for the phone (tap, swipe, type, buttons, screenshots, OCR, app install/launch, files, logs), over USB or Wi-Fi. Use when asked to operate, test, screenshot, record, or automate anything on the iPhone, open an app on it, play a game on it, or read what is on its screen.
 ---
 
 # iPhone control (`apsh`)
 
 Non-interactive agents should run commands directly (`apsh tap 1 2`, `apsh shell "cd /media; ls"`)
-rather than opening the interactive prompt. adb spellings work: `apsh input tap X Y`,
-`apsh pm list packages`, `apsh am start BUNDLE`.
+rather than opening the interactive prompt.
 
 `apsh` is on the PATH (installed by the apsh repo's `install.sh`). A background daemon (`iosd`) holds the phone connection, so commands are quick after the first. See the repo's `README.md` and `COVERAGE.md`.
 
@@ -40,7 +39,7 @@ If the phone was unplugged/rebooted: `apsh daemon restart` (add `--wifi` or `--u
 | hardware buttons | `button home\|lock\|volume-up\|volume-down\|mute\|siri`, chord `volume-up+lock` (device screenshot) |
 | screenshot | `screenshot --fresh --width 700 -o f.jpg` (live frame, ~15 ms); `--hires` for lossless |
 | record | `record start` ... `record stop`, or `record -d 10` |
-| apps | `apps [grep]`, `launch BUNDLE`, `kill NAME`, `ps`, `install X.app\|X.ipa`, `uninstall BUNDLE`, `open URL` |
+| apps | `apps [grep]`, `launch BUNDLE`, `stop BUNDLE`, `kill NAME`, `ps`, `install X.app\|X.ipa`, `uninstall BUNDLE`, `open URL` |
 | files / logs | `ls`, `pull`, `push`, `logs -m text -n 50`, `crashes` |
 | anything else | `apsh raw <pymobiledevice3 args>`; risky verbs need `--yes` |
 

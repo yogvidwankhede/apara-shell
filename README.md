@@ -5,7 +5,7 @@
 [![CI](https://github.com/yogvidwankhede/apsh/actions/workflows/ci.yml/badge.svg)](https://github.com/yogvidwankhede/apsh/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
-**Drive a real iPhone from your Mac's terminal, the way `adb` drives Android.**
+**Your iPhone, from your Mac's terminal.**
 Tap, swipe, type, press buttons, read the screen, record it, and manage apps, over USB or Wi-Fi.
 No jailbreak, and no helper app installed on the phone.
 
@@ -36,23 +36,10 @@ apsh:/media/DCIM > exit
 A stock iPhone has no Unix shell to log into, so this shell runs on your Mac and turns each line
 into actions on the phone. You cannot run your own binaries on the device.
 
-- **One-off:** `apsh shell input tap 600 900`, or `apsh shell "cd /media; ls"`
+- **One-off:** `apsh shell tap 600 900`, or `apsh shell "cd /media; ls"`
 - **Scripts:** `apsh shell < steps.txt`
 - **Files:** `pwd`, `cd`, `ls`, `cat`, `pull`, `push`, `rm FILE --yes` in `/media` (the media area)
   and `/apps/<bundle>` (containers of your own development apps)
-
-### If you know adb
-
-These work inside the shell and as `apsh <command>`:
-
-| adb habit | Does |
-|---|---|
-| `input tap X Y`, `input swipe X1 Y1 X2 Y2 [ms]` | touch |
-| `input text hello%sworld`, `input keyevent KEYCODE_HOME` | typing and keys (`BACK`, `ENTER`, `DEL`, volume, `POWER`, `APP_SWITCH`) |
-| `pm list packages [-3]`, `pm install`, `pm uninstall` | apps |
-| `am start BUNDLE`, `am force-stop BUNDLE` | launch and stop |
-| `screencap FILE`, `screenrecord [--time-limit N] FILE` | capture (files are saved on the Mac) |
-| `logcat`, `getprop`, `wm size`, `dumpsys battery`, `reboot --yes` | device |
 
 ## Why it feels fast
 
@@ -144,7 +131,7 @@ screen, or `--norm` for 0..65535. Run `apsh --help` or `apsh <command> --help` f
 
 ### Apps, files, logs
 
-`apps` · `launch` · `kill` · `ps` · `install` · `uninstall` · `open URL` ·
+`apps` · `launch` · `stop` · `kill` · `ps` · `install` · `uninstall` · `open URL` ·
 `ls` / `pull` / `push` (media folder, or an app container with `-a BUNDLE`) ·
 `logs` · `crashes` · `info` · `battery`
 
