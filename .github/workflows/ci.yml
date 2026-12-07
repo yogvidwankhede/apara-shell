@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Compile the OCR helper
+        run: swiftc -O bin/ocr.swift -o bin/ocr
+      - name: Daemon imports against the pinned library
+        run: python -c "import iosd"
+      - name: CLI loads
+        run: python ios --help
+      - name: Shell scripts parse
+        run: sh -n install.sh && sh -n skill/install.sh
