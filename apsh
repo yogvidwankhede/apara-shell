@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""apsh: adb-style control of a physical iPhone from this Mac.
+"""apsh: control a physical iPhone from this Mac.
 
 Run `apsh` with no command (or `apsh shell`) for an interactive shell; `apsh shell CMD` runs one
-command. adb spellings such as `apsh input tap X Y` or `apsh pm list packages` work too.
+command.
 
 Fast path (tap/swipe/type/buttons/screenshot/launch/ps/kill) talks to the
 `iosd` daemon over a unix socket: ~0.2 ms round trip, gestures paced at 120 Hz.
@@ -293,27 +293,14 @@ def v_kill(a):
     return emit({"pid": int(pid)}, text=f"killed {pid}")
 
 
-def v_force_stop(a):
-    """Stop an app by bundle id (adb's `am force-stop`)."""
+def v_stop(a):
+    """Stop an app by bundle id."""
     out = pmd("developer", "dvt", "process-id-for-bundle-id", a.bundle).strip().splitlines()
     pid = int(out[-1]) if out and out[-1].isdigit() else 0
     if not pid:
         return emit({"pid": 0}, text=f"{a.bundle} is not running")
     rpc({"cmd": "kill", "pid": pid, "signal": 9}, a.s)
     return emit({"pid": pid}, text=f"stopped {a.bundle} (pid {pid})")
-
-
-PROPS = {"ro.product.model": "ProductType", "ro.product.name": "DeviceName", "ro.build.version.release": "ProductVersion",
-         "ro.build.id": "BuildVersion", "ro.product.cpu.abi": "CPUArchitecture", "ro.serialno": "UniqueDeviceID"}
-
-
-def v_getprop(a):
-    raw = json.loads(pmd("lockdown", "info"))
-    if a.key:
-        value = raw.get(PROPS.get(a.key, a.key), "")
-        return emit(value, text=str(value))
-    props = {k: raw.get(v) for k, v in PROPS.items() if v in raw}
-    return emit(props, text="\n".join(f"[{k}]: [{v}]" for k, v in props.items()))
 
 
 def v_apps(a):
@@ -843,8 +830,7 @@ def build_parser():
     q = add("ps", v_ps, "running processes"); q.add_argument("grep", nargs="?")
     q = add("kill", v_kill, "kill a process by pid or name fragment")
     q.add_argument("target"); q.add_argument("--signal", type=int, default=9)
-    q = add("force-stop", v_force_stop, "stop an app by bundle id"); q.add_argument("bundle")
-    q = add("getprop", v_getprop, "device properties, adb style"); q.add_argument("key", nargs="?")
+    q = add("stop", v_stop, "stop a running app by bundle id"); q.add_argument("bundle")
     q = add("apps", v_apps, "list installed apps")
     q.add_argument("grep", nargs="?"); q.add_argument("--type", choices=["User", "System", "Hidden"])
     q = add("install", v_install, "install an .ipa / .app"); q.add_argument("path")
@@ -901,7 +887,7 @@ def run_shell(global_flags, rest):
         return main(global_flags + command)
 
     shell = apshell.Shell(run_cli, pmd, HOME)
-    if rest:  # one-shot, like `adb shell CMD`
+    if rest:  # one-off command
         return shell.run_line(rest[0]) if len(rest) == 1 and " " in rest[0] else shell.run_argv(rest)
     if not sys.stdin.isatty():  # a script piped in
         code = 0
@@ -931,16 +917,6 @@ def main(argv=None):
     head = argv[i] if i < len(argv) else None
     if head == "shell" or (head is None and sys.stdin.isatty()):
         return run_shell(argv[:i], argv[i + 1:])
-    if head in apshell.ADB_HEADS:
-        try:
-            commands = apshell.translate(argv[i:])
-        except apshell.ShellError as e:
-            JSON_MODE = "--json" in argv[:i]
-            return emit(ok=False, error=str(e))
-        code = 0
-        for command in commands:
-            code = main(argv[:i] + command) or code
-        return code
     if i < len(argv) and (argv[i] in BRIDGES or argv[i] == "raw"):
         name, rest = argv[i], argv[i + 1:]
         JSON_MODE = "--json" in argv[:i]

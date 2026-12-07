@@ -18,7 +18,7 @@ independently confirmed. **Not run**: implemented, never exercised.
 | Live mirror | `view` | Verified (VNC handshake only; viewer window not opened) |
 | OCR and tap by text | `ocr`, `tap-text`, `wait-text`, `look` | Verified (it can miss text on some button styles) |
 | Accessibility labels | `ui` | Verified (labels only) |
-| Apps | `apps`, `launch`, `kill`, `ps`, `uninstall`, `install`, `open` | Verified (`install` needs a signed app) |
+| Apps | `apps`, `launch`, `stop`, `kill`, `ps`, `uninstall`, `install`, `open` | Verified (`install` needs a signed app) |
 | Files | `ls`, `pull`, `push` | Verified (media folder) |
 | Logs, crashes, info, battery | `logs`, `crashes`, `info`, `battery` | Verified |
 | Clipboard, appearance | `clipboard`, `appearance` | Verified |
@@ -26,8 +26,7 @@ independently confirmed. **Not run**: implemented, never exercised.
 | Network capture, CPU stats | `net`, `perf sysmon` | Verified |
 | Simulated location | `location set/clear` | Ran (not checked inside a maps app) |
 | Wi-Fi without a cable | `daemon start --wifi` | Verified |
-| Interactive shell, one-off and piped use | `shell` | Verified (history file and `screenrecord`, `pm install` spellings not exercised) |
-| adb-style commands | `input`, `pm list`, `am`, `getprop`, `wm`, `dumpsys`, `screencap` | Verified; unit-tested translation |
+| Interactive shell, one-off and piped use | `shell` | Verified |
 | Shell file commands | `cd`, `ls`, `cat`, `push`, `rm` | Verified in `/media`; `ls` verified in an app container |
 | Releasing the phone | `release` | Verified |
 | Power off, restart, erase, restore, backup, profile changes | `power`, `backup`, `profiles` | Not run (destructive or disruptive) |

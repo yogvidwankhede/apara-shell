@@ -1,8 +1,7 @@
-"""The apsh shell: an adb-style command line for an iPhone.
+"""The apsh shell: a command line for an iPhone.
 
-A stock iPhone has no Unix shell to log into, so this runs on the Mac. It understands apsh's own
-commands, the adb commands people already type (`input tap`, `pm list packages`, ...), and a small
-virtual filesystem: /media (the photo/media area) and /apps/<bundle> (containers of your own
+A stock iPhone has no Unix shell to log into, so this runs on the Mac. It runs every apsh command
+and adds a small virtual filesystem: /media (the photo/media area) and /apps/<bundle> (containers of your own
 development apps).
 """
 import json
@@ -16,86 +15,6 @@ from pathlib import Path
 
 class ShellError(Exception):
     pass
-
-
-# ------------------------------------------------------------------ adb vocabulary
-KEYEVENTS = {
-    "HOME": ["button", "home"], "BACK": ["gesture", "back"], "APP_SWITCH": ["gesture", "switcher"],
-    "VOLUME_UP": ["button", "volume-up"], "VOLUME_DOWN": ["button", "volume-down"],
-    "VOLUME_MUTE": ["button", "mute"], "POWER": ["button", "lock"], "ENTER": ["key", "enter"],
-    "DEL": ["key", "backspace"], "FORWARD_DEL": ["key", "fdelete"], "TAB": ["key", "tab"],
-    "ESCAPE": ["key", "escape"], "SPACE": ["key", "space"], "DPAD_UP": ["key", "up"],
-    "DPAD_DOWN": ["key", "down"], "DPAD_LEFT": ["key", "left"], "DPAD_RIGHT": ["key", "right"],
-}
-KEYCODES = {"3": "HOME", "4": "BACK", "19": "DPAD_UP", "20": "DPAD_DOWN", "21": "DPAD_LEFT",
-            "22": "DPAD_RIGHT", "24": "VOLUME_UP", "25": "VOLUME_DOWN", "26": "POWER", "61": "TAB",
-            "62": "SPACE", "66": "ENTER", "67": "DEL", "111": "ESCAPE", "112": "FORWARD_DEL",
-            "164": "VOLUME_MUTE", "187": "APP_SWITCH"}
-ADB_HEADS = ("input", "pm", "am", "screencap", "screenrecord", "logcat", "wm", "dumpsys", "reboot")
-
-
-def translate(argv):
-    """Turn one command (adb-style or native) into a list of apsh argv lists."""
-    if not argv:
-        return []
-    if argv[0] == "shell" and len(argv) > 1:
-        argv = argv[1:]
-    head, rest = argv[0], argv[1:]
-
-    if head == "input" and rest:
-        kind, args = rest[0], rest[1:]
-        if kind == "tap" and len(args) == 2:
-            return [["tap", *args]]
-        if kind == "swipe" and len(args) in (4, 5):
-            extra = ["--duration", str(int(args[4]) / 1000)] if len(args) == 5 else []
-            return [["swipe", *args[:4], *extra]]
-        if kind == "text" and args:
-            return [["type", " ".join(args).replace("%s", " ")]]
-        if kind == "keyevent" and args:
-            out = []
-            for code in args:
-                name = KEYCODES.get(code, code.upper().removeprefix("KEYCODE_"))
-                if name not in KEYEVENTS:
-                    raise ShellError(f"unknown keyevent {code}")
-                out.append(list(KEYEVENTS[name]))
-            return out
-        raise ShellError("usage: input tap X Y | swipe X1 Y1 X2 Y2 [MS] | text TEXT | keyevent KEY...")
-    if head == "pm" and rest:
-        if rest[:2] == ["list", "packages"]:
-            return [["apps", "--type", "User"] if "-3" in rest else
-                    ["apps", "--type", "System"] if "-s" in rest else ["apps"]]
-        if rest[0] in ("install", "uninstall") and len(rest) > 1:
-            return [[rest[0], *[a for a in rest[1:] if a != "-r"]]]
-        raise ShellError("usage: pm list packages [-3|-s] | install APP | uninstall BUNDLE")
-    if head == "am" and len(rest) > 1:
-        bundle = rest[-1].split("/")[0]
-        if rest[0] == "start":
-            return [["launch", bundle]]
-        if rest[0] == "force-stop":
-            return [["force-stop", bundle]]
-        raise ShellError("usage: am start [-n] BUNDLE | am force-stop BUNDLE")
-    if head == "screencap":
-        paths = [a for a in rest if not a.startswith("-")]
-        return [["screenshot", "-o", paths[0]] if paths else ["screenshot"]]
-    if head == "screenrecord":
-        seconds, paths = "180", []
-        args = list(rest)
-        while args:
-            a = args.pop(0)
-            if a == "--time-limit" and args:
-                seconds = args.pop(0)
-            else:
-                paths.append(a)
-        return [["record", "start", "-d", seconds, *(["-o", paths[0]] if paths else [])]]
-    if head == "logcat":
-        return [["logs", *[a for a in rest if a != "-d"]]]
-    if head == "wm" and rest[:1] == ["size"]:
-        return [["size"]]
-    if head == "dumpsys" and rest[:1] == ["battery"]:
-        return [["battery"]]
-    if head == "reboot":
-        return [["power", "restart", *rest]]
-    return [list(argv)]
 
 
 def one_level(paths):
@@ -137,9 +56,9 @@ files     pwd, cd DIR, ls [DIR], cat FILE, pull REMOTE [LOCAL], push LOCAL [REMO
           /media is the media area, /apps/<bundle> is a development app's container
 touch     tap X Y, tap-text TEXT, swipe, scroll down, long-press, drag, pinch, gesture back
 keys      type TEXT, key cmd+a, button home|lock|volume-up
-screen    look --ocr, ocr, screenshot, record start|stop
-adb-like  input tap|swipe|text|keyevent, pm list packages, am start|force-stop, getprop,
-          screencap, screenrecord, logcat, wm size, dumpsys battery, ps, kill, reboot --yes
+screen    look --ocr, ocr, screenshot, record start|stop, size
+apps      apps, launch BUNDLE, stop BUNDLE, ps, kill NAME, install APP, uninstall BUNDLE, open URL
+device    info, battery, logs, crashes, power sleep|restart|shutdown
 shell     help, history, clear, exit        (every other apsh command works here too)
 """
 
@@ -249,10 +168,7 @@ class Shell:
             done = self.builtin(argv)
             if done is not None:
                 return done
-            code = 0
-            for command in translate(argv):
-                code = self.run_cli(command) or code
-            return code
+            return self.run_cli(argv) or 0
         except SystemExit as e:  # argparse errors must not end the shell
             return e.code if isinstance(e.code, int) else 2
         except Exception as e:  # noqa: BLE001
@@ -293,7 +209,7 @@ class Shell:
             if history.exists():
                 readline.read_history_file(history)
             names = sorted(set(words) | {"help", "pwd", "cd", "ls", "cat", "pull", "push", "rm", "exit",
-                                         "clear", "history", *ADB_HEADS})
+                                         "clear", "history"})
             readline.set_completer(lambda text, state: ([n + " " for n in names if n.startswith(text)]
                                                         + [None])[state])
             libedit = "libedit" in (readline.__doc__ or "")
