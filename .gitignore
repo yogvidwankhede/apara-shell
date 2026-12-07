@@ -1,0 +1,11 @@
+run/
+shots/
+.venv/
+test.png
+bin/ocr
+__pycache__/
+*.pyc
+.DS_Store
+# local-only helpers, not part of the published tool
+mv.py
+gw*
