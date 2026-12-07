@@ -20,6 +20,8 @@ jobs:
       - name: Daemon imports against the pinned library
         run: python -c "import iosd"
       - name: CLI loads
-        run: python ios --help
+        run: python apsh --help
+      - name: Unit tests
+        run: python tests/test_shell.py
       - name: Shell scripts parse
         run: sh -n install.sh && sh -n skill/install.sh

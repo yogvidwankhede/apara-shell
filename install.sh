@@ -16,11 +16,12 @@ python3 -m venv .venv
 echo "==> OCR helper (Apple Vision)"
 swiftc -O bin/ocr.swift -o bin/ocr
 
-echo "==> linking ios into ~/.local/bin"
+echo "==> linking apsh (and the old name, ios) into ~/.local/bin"
 mkdir -p "$HOME/.local/bin"
-chmod +x ios
-ln -sf "$ROOT/ios" "$HOME/.local/bin/ios"
+chmod +x apsh
+ln -sf "$ROOT/apsh" "$HOME/.local/bin/apsh"
+ln -sf "$ROOT/apsh" "$HOME/.local/bin/ios"
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "note: add ~/.local/bin to your PATH" ;; esac
 
 command -v ffmpeg >/dev/null || echo "note: 'brew install ffmpeg' enables screen recording"
-echo "done. Plug in your iPhone, turn on Developer Mode, then run: ios doctor"
+echo "done. Plug in your iPhone, turn on Developer Mode, then run: apsh doctor"

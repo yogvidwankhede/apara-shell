@@ -2,7 +2,7 @@
 
 ## What this tool can do
 
-On an unlocked iPhone that trusts your Mac and has Developer Mode on, `ios` can see the screen,
+On an unlocked iPhone that trusts your Mac and has Developer Mode on, `apsh` can see the screen,
 type, tap, read app containers of development apps, install apps and more. Treat access to your
 Mac user account as access to that phone.
 
@@ -13,7 +13,7 @@ Mac user account as access to that phone.
 - Screenshots may contain private information. They are written to `shots/` and `run/`, which
   are ignored by git. Delete them when you no longer need them.
 - Wi-Fi access stays enabled on the phone until you turn it off
-  (`ios lockdown wifi-connections off --yes`).
+  (`apsh lockdown wifi-connections off --yes`).
 
 ## Reporting a problem
 

@@ -26,6 +26,9 @@ independently confirmed. **Not run**: implemented, never exercised.
 | Network capture, CPU stats | `net`, `perf sysmon` | Verified |
 | Simulated location | `location set/clear` | Ran (not checked inside a maps app) |
 | Wi-Fi without a cable | `daemon start --wifi` | Verified |
+| Interactive shell, one-off and piped use | `shell` | Verified (history file and `screenrecord`, `pm install` spellings not exercised) |
+| adb-style commands | `input`, `pm list`, `am`, `getprop`, `wm`, `dumpsys`, `screencap` | Verified; unit-tested translation |
+| Shell file commands | `cd`, `ls`, `cat`, `push`, `rm` | Verified in `/media`; `ls` verified in an app container |
 | Releasing the phone | `release` | Verified |
 | Power off, restart, erase, restore, backup, profile changes | `power`, `backup`, `profiles` | Not run (destructive or disruptive) |
 

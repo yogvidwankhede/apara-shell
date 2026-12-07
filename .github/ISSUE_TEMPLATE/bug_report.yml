@@ -19,6 +19,6 @@ body:
       required: true
   - type: textarea
     attributes:
-      label: Output of `ios doctor` and `ios daemon log`
+      label: Output of `apsh doctor` and `apsh daemon log`
       description: Remove your device name, identifiers and anything private first.
       render: text

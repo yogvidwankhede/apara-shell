@@ -8,11 +8,17 @@ multitouch, keyboard and hardware-button input, so no WebDriverAgent build or si
 
 ## Two processes
 
-- `ios` is a standard-library client that starts quickly and talks JSON over a Unix socket.
+- `apsh` is a standard-library client that starts quickly and talks JSON over a Unix socket.
 - `iosd.py` holds the tunnel, the HID services and the video stream. Slow or rare operations
   (app lists, files, logs) call the `pymobiledevice3` CLI instead.
 
 Only one daemon may run (a file lock enforces it): a second copy once orphaned a video stream.
+
+## The shell
+
+`apshell.py` runs on the Mac: a stock iPhone has no shell to attach to. It is a pure translation
+layer (adb spellings and a two-root virtual filesystem onto the same commands), so it is unit
+tested without a device.
 
 ## The video stream
 
@@ -31,5 +37,5 @@ gestures use linear motion, because iOS reads a slow start at the edge as a pres
 
 ## Safety
 
-Verbs that change or erase device state require `--yes`. `ios release` stops everything and
+Verbs that change or erase device state require `--yes`. `apsh release` stops everything and
 checks that no mirroring session or virtual keyboard is left.
