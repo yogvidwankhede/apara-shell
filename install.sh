@@ -16,11 +16,18 @@ python3 -m venv .venv
 echo "==> OCR helper (Apple Vision)"
 swiftc -O bin/ocr.swift -o bin/ocr
 
-echo "==> linking apsh (and the old name, ios) into ~/.local/bin"
+echo "==> linking apara into ~/.local/bin (apsh and ios are aliases)"
 mkdir -p "$HOME/.local/bin"
-chmod +x apsh
-ln -sf "$ROOT/apsh" "$HOME/.local/bin/apsh"
-ln -sf "$ROOT/apsh" "$HOME/.local/bin/ios"
+chmod +x apara
+ln -sf "$ROOT/apara" "$HOME/.local/bin/apsh"
+ln -sf "$ROOT/apara" "$HOME/.local/bin/ios"
+# never take the name away from a different program that already provides `apara`
+existing="$(command -v apara 2>/dev/null || true)"
+if [ -z "$existing" ] || [ "$(readlink "$existing" 2>/dev/null)" = "$ROOT/apara" ]; then
+  ln -sf "$ROOT/apara" "$HOME/.local/bin/apara"
+else
+  echo "note: 'apara' already exists at $existing, so it was left alone. Use 'apsh' instead."
+fi
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "note: add ~/.local/bin to your PATH" ;; esac
 
 command -v ffmpeg >/dev/null || echo "note: 'brew install ffmpeg' enables screen recording"

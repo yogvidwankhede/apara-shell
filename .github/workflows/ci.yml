@@ -20,7 +20,7 @@ jobs:
       - name: Daemon imports against the pinned library
         run: python -c "import iosd"
       - name: CLI loads
-        run: python apsh --help
+        run: python apara --help
       - name: Unit tests
         run: python tests/test_shell.py
       - name: Shell scripts parse

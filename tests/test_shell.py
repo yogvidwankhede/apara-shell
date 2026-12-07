@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from apshell import Fs, Shell, one_level  # noqa: E402
+from apara_shell import Fs, Shell, one_level  # noqa: E402
 
 
 class Running(unittest.TestCase):

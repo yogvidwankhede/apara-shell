@@ -1,6 +1,6 @@
-# apsh
+# apara
 
-*The iPhone shell for macOS. Previously called `iphone-control`; the old `ios` command still works.*
+*The iPhone shell for macOS. The command is `apara`; `apsh` and `ios` work as aliases.*
 
 [![CI](https://github.com/yogvidwankhede/apsh/actions/workflows/ci.yml/badge.svg)](https://github.com/yogvidwankhede/apsh/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
@@ -10,11 +10,11 @@ Tap, swipe, type, press buttons, read the screen, record it, and manage apps, ov
 No jailbreak, and no helper app installed on the phone.
 
 ```bash
-apsh tap-text "Settings"          # tap what the screen says
-apsh scroll down                  # a smooth, thumb-like scroll
-apsh type "hello 👋"               # keystrokes; unicode goes through the clipboard
-apsh screenshot --fresh           # newest frame, in milliseconds
-apsh release                      # hand the phone back
+apara tap-text "Settings"          # tap what the screen says
+apara scroll down                  # a smooth, thumb-like scroll
+apara type "hello 👋"               # keystrokes; unicode goes through the clipboard
+apara screenshot --fresh           # newest frame, in milliseconds
+apara release                      # hand the phone back
 ```
 
 It is built for people **and** for coding agents: every command has `--json` output, and an
@@ -22,22 +22,22 @@ It is built for people **and** for coding agents: every command has `--json` out
 
 ## The shell
 
-Run `apsh` on its own for an interactive prompt with history and tab completion. Leaving it
+Run `apara` on its own for an interactive prompt with history and tab completion. Leaving it
 releases the phone.
 
 ```text
-$ apsh
-apsh > tap-text "Settings"
-apsh > cd /media/DCIM
-apsh:/media/DCIM > ls
-apsh:/media/DCIM > exit
+$ apara
+apara > tap-text "Settings"
+apara > cd /media/DCIM
+apara:/media/DCIM > ls
+apara:/media/DCIM > exit
 ```
 
 A stock iPhone has no Unix shell to log into, so this shell runs on your Mac and turns each line
 into actions on the phone. You cannot run your own binaries on the device.
 
-- **One-off:** `apsh shell tap 600 900`, or `apsh shell "cd /media; ls"`
-- **Scripts:** `apsh shell < steps.txt`
+- **One-off:** `apara shell tap 600 900`, or `apara shell "cd /media; ls"`
+- **Scripts:** `apara shell < steps.txt`
 - **Files:** `pwd`, `cd`, `ls`, `cat`, `pull`, `push`, `rm FILE --yes` in `/media` (the media area)
   and `/apps/<bundle>` (containers of your own development apps)
 
@@ -79,13 +79,13 @@ Then prepare the phone, once:
 
 1. Plug it in and tap **Trust This Computer**.
 2. Turn on **Settings → Privacy & Security → Developer Mode** (the phone restarts).
-3. Mount Apple's developer disk image: `apsh mounter auto-mount --yes`
-4. Check everything: `apsh doctor`
+3. Mount Apple's developer disk image: `apara mounter auto-mount --yes`
+4. Check everything: `apara doctor`
 
 ## Commands
 
 Coordinates are screenshot pixels by default. Use `--pt` for points, `--frac` for 0..1 of the
-screen, or `--norm` for 0..65535. Run `apsh --help` or `apsh <command> --help` for all options.
+screen, or `--norm` for 0..65535. Run `apara --help` or `apara <command> --help` for all options.
 
 ### Touch
 
@@ -104,7 +104,7 @@ screen, or `--norm` for 0..65535. Run `apsh --help` or `apsh <command> --help` f
 
 | Command | What it does |
 |---|---|
-| `look [--ocr]` | wait for the screen to settle, snapshot it, list its text with positions |
+| `look [--ocr]` | wait for the screen to settle, snaparaot it, list its text with positions |
 | `ocr [--find TEXT]` | text and coordinates, using Apple Vision |
 | `tap-text TEXT [--exact] [--index N] [--wait S]` | tap a piece of text |
 | `wait-text TEXT [--gone]`, `settle` | wait until the screen is ready |
@@ -139,14 +139,14 @@ screen, or `--norm` for 0..65535. Run `apsh --help` or `apsh <command> --help` f
 
 The [`pymobiledevice3`](https://github.com/doronz88/pymobiledevice3) command families are
 reachable by name (`perf`, `net`, `location`, `profiles`, `diag`, `backup`, `web`, …), and
-`apsh raw …` passes anything through. Commands that change or erase device state refuse to run
+`apara raw …` passes anything through. Commands that change or erase device state refuse to run
 without `--yes`. That check is a guard against accidents, not a security boundary.
 
 ## Wi-Fi
 
-With the cable plugged in, run `apsh lockdown wifi-connections on --yes`. Then unplug, keep the
-phone on the same network, and run `apsh daemon restart`. `apsh status` shows `(wifi)`.
-Turn it off again with `apsh lockdown wifi-connections off --yes`.
+With the cable plugged in, run `apara lockdown wifi-connections on --yes`. Then unplug, keep the
+phone on the same network, and run `apara daemon restart`. `apara status` shows `(wifi)`.
+Turn it off again with `apara lockdown wifi-connections off --yes`.
 
 ## The camera, and giving the phone back
 
@@ -155,7 +155,7 @@ and microphone busy**. So the stream starts only when a command needs it, stops 
 without commands, and the daemon exits after 5 idle minutes. To free the phone at once:
 
 ```bash
-apsh release
+apara release
 ```
 
 Settings: `IOS_STREAM_IDLE`, `IOS_IDLE_TIMEOUT` (seconds), `IOS_TRANSPORT` (`usb`, `wifi`, `auto`).
@@ -184,6 +184,8 @@ on an unlocked, trusted phone. Many apps and games forbid automation in their te
 and do not use it to cheat other people. See [SECURITY.md](SECURITY.md).
 
 ## License
+
+Copyright (C) 2026 Yogvid Wankhede.
 
 [GPL-3.0-or-later](LICENSE), matching `pymobiledevice3`, which this project imports.
 

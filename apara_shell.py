@@ -1,6 +1,6 @@
-"""The apsh shell: a command line for an iPhone.
+"""The apara shell: a command line for an iPhone.
 
-A stock iPhone has no Unix shell to log into, so this runs on the Mac. It runs every apsh command
+A stock iPhone has no Unix shell to log into, so this runs on the Mac. It runs every apara command
 and adds a small virtual filesystem: /media (the photo/media area) and /apps/<bundle> (containers of your own
 development apps).
 """
@@ -59,13 +59,13 @@ keys      type TEXT, key cmd+a, button home|lock|volume-up
 screen    look --ocr, ocr, screenshot, record start|stop, size
 apps      apps, launch BUNDLE, stop BUNDLE, ps, kill NAME, install APP, uninstall BUNDLE, open URL
 device    info, battery, logs, crashes, power sleep|restart|shutdown
-shell     help, history, clear, exit        (every other apsh command works here too)
+shell     help, history, clear, exit        (every other apara command works here too)
 """
 
 
 class Shell:
     def __init__(self, run_cli, pmd, home):
-        self.run_cli = run_cli  # apsh's own command runner: argv -> exit code
+        self.run_cli = run_cli  # apara's own command runner: argv -> exit code
         self.pmd = pmd          # pymobiledevice3 runner: *args -> stdout
         self.home = Path(home)
         self.fs = Fs()
@@ -172,7 +172,7 @@ class Shell:
         except SystemExit as e:  # argparse errors must not end the shell
             return e.code if isinstance(e.code, int) else 2
         except Exception as e:  # noqa: BLE001
-            print(f"apsh: {e}", file=sys.stderr)
+            print(f"apara: {e}", file=sys.stderr)
             return 1
 
     @staticmethod
@@ -193,7 +193,7 @@ class Shell:
         try:
             commands = self.split(line)
         except ValueError as e:
-            print(f"apsh: {e}", file=sys.stderr)
+            print(f"apara: {e}", file=sys.stderr)
             return 2
         code = 0
         for argv in commands:
@@ -216,12 +216,12 @@ class Shell:
             readline.parse_and_bind("bind ^I rl_complete" if libedit else "tab: complete")
         except (ImportError, OSError):
             readline = None
-        print(f"apsh on {label}. Type 'help' for commands, 'exit' to release the phone.")
+        print(f"apara on {label}. Type 'help' for commands, 'exit' to release the phone.")
         code = 0
         while True:
             where = "" if self.fs.cwd == "/" else f":{self.fs.cwd}"
             try:
-                line = input(f"apsh{where} > ").strip()
+                line = input(f"apara{where} > ").strip()
             except EOFError:
                 print()
                 break

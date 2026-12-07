@@ -9,7 +9,7 @@ slight arc and sub-pixel jitter so they look like a finger, not a script.
 Protocol: newline-delimited JSON over a unix socket.
     -> {"cmd": "tap", "x": 600, "y": 1200}
     <- {"ok": true, "data": {...}}   or   {"ok": false, "error": "..."}
-Run under the pymobiledevice3 venv. Normally started by the `apsh` client.
+Run under the pymobiledevice3 venv. Normally started by the `apara` client.
 """
 import asyncio
 import contextlib
@@ -463,7 +463,7 @@ class Phone:
     # ---------------------------------------------------------- screen recording
     async def record_start(self, path, fps=30, scale=0.5):
         if getattr(self, "rec", None):
-            raise RuntimeError("already recording; run `apsh record stop`")
+            raise RuntimeError("already recording; run `apara record stop`")
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         w, h = self.vnc._fb_width, self.vnc._fb_height
