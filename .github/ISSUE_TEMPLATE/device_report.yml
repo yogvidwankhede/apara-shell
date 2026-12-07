@@ -1,0 +1,14 @@
+name: Device report
+description: Tell us how it runs on another iPhone
+labels: [device-report]
+body:
+  - type: input
+    attributes:
+      label: iPhone model and iOS version
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What worked and what did not
+    validations:
+      required: true

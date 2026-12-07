@@ -1,5 +1,8 @@
 # iphone-control
 
+[![CI](https://github.com/yogvidwankhede/iphone-control/actions/workflows/ci.yml/badge.svg)](https://github.com/yogvidwankhede/iphone-control/actions/workflows/ci.yml)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+
 **Drive a real iPhone from your Mac's terminal, the way `adb` drives Android.**
 Tap, swipe, type, press buttons, read the screen, record it, and manage apps, over USB or Wi-Fi.
 No jailbreak, and no helper app installed on the phone.
